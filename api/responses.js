@@ -15,24 +15,30 @@ module.exports = async function handler(req, res) {
     const { filename, content } = createResponseRecord(validation.data);
 
     // On Vercel, filesystem is ephemeral/read-only. Persist to Blob.
-    const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-    if (hasBlobToken || process.env.VERCEL) {
+    const blobToken =
+      process.env.BLOB_READ_WRITE_TOKEN ||
+      Object.entries(process.env).find(([k, v]) => k.endsWith('_READ_WRITE_TOKEN') && v)?.[1];
+
+    if (blobToken || process.env.VERCEL) {
       try {
         const { put } = await import('@vercel/blob');
-        await put(`responses/${filename}`, content, {
+        const putOptions = {
           access: 'private',
           addRandomSuffix: false,
           contentType: 'text/plain; charset=utf-8',
-        });
+        };
+        if (blobToken) putOptions.token = blobToken;
+        await put(`responses/${filename}`, content, putOptions);
         return res.status(200).json({ ok: true, storage: 'blob' });
       } catch (blobError) {
         console.error('Blob save failed:', blobError);
         if (process.env.VERCEL) {
           const detail = blobError && blobError.message ? ` (${blobError.message})` : '';
-          return res.status(500).json({
-            ok: false,
-            error: `Не удалось сохранить в Vercel Blob${detail}. Проверьте, что Blob store подключён к проекту и выполнен Redeploy.`,
-          });
+          const hasAnyBlobEnv = Object.keys(process.env).some((k) => k.includes('BLOB') || k === 'VERCEL_OIDC_TOKEN');
+          const hint = hasAnyBlobEnv
+            ? 'Blob-переменные найдены, но запись не удалась. Проверьте подключение Blob store к проекту и Redeploy.'
+            : 'BLOB_READ_WRITE_TOKEN не найден. В Vercel: Storage → Blob → Connect to Project, затем Redeploy.';
+          return res.status(500).json({ ok: false, error: `Не удалось сохранить в Vercel Blob${detail}. ${hint}` });
         }
         // Local fallback below if Blob failed outside Vercel.
       }
