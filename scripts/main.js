@@ -87,6 +87,59 @@
     return payload;
   }
 
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function buildResponseText(payload) {
+    const now = new Date();
+    const human = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const commentText = (c) => (c ? c : 'Не указан');
+    return [
+      'RATE MEETING SITE НОВАЯ АНКЕТА',
+      '',
+      `Дата отправки: ${human}`,
+      '',
+      'Как тебе прогулочный маршрут?',
+      '',
+      `Оценка: ${payload.q1.rating === null ? 'Не указана' : `${payload.q1.rating}/10`} Комментарий: ${commentText(payload.q1.comment)}`,
+      '',
+      'Как атмосфера встречи?',
+      '',
+      `Оценка: ${payload.q2.rating === null ? 'Не указана' : `${payload.q2.rating}/10`} Комментарий: ${commentText(payload.q2.comment)}`,
+      '',
+      'Как спутник?',
+      '',
+      `Оценка: ${payload.q3.rating === null ? 'Не указана' : `${payload.q3.rating}/10`} Комментарий: ${commentText(payload.q3.comment)}`,
+      '',
+      'Пожелания на следующий раз?',
+      '',
+      `Комментарий: ${commentText(payload.q4.comment)}`,
+      '',
+      'КОНЕЦ АНКЕТЫ',
+      '',
+    ].join('\n');
+  }
+
+  function downloadResponseLocally(payload) {
+    try {
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const id = Math.random().toString(16).slice(2, 8);
+      const filename = `response_${stamp}_${id}.txt`;
+      const content = buildResponseText(payload);
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('Local download failed:', e);
+    }
+  }
+
   function validatePayload(payload) {
     for (const q of QUESTIONS_WITH_RATING) {
       if (payload[q].comment.length > MAX_COMMENT_LENGTH) {
@@ -151,6 +204,14 @@
       }
 
       if (!response.ok || !data || data.ok !== true) {
+        // GitHub Pages is static-only: no /api/responses backend.
+        if (response.status === 404 || response.status === 405) {
+          downloadResponseLocally(payload);
+          setStatus('На GitHub Pages нет сервера для сохранения. Ответ сохранён как TXT-файл на ваше устройство.', false);
+          setSubmitting(false);
+          showFinalScreen();
+          return;
+        }
         const message = (data && data.error) || 'Не удалось сохранить анкету. Попробуйте ещё раз.';
         setStatus(message, true);
         setSubmitting(false);
@@ -162,8 +223,11 @@
       showFinalScreen();
     } catch (error) {
       console.error('Submit failed:', error);
-      setStatus('Ошибка соединения с сервером. Проверьте подключение и попробуйте снова.', true);
+      // Static hosting fallback
+      downloadResponseLocally(payload);
+      setStatus('Сервер недоступен. Ответ сохранён как TXT-файл на ваше устройство.', false);
       setSubmitting(false);
+      showFinalScreen();
     }
   }
 
