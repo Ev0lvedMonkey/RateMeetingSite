@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
   try {
     const { filename, content } = createResponseRecord(validation.data);
 
-    // On Vercel, the filesystem is read-only/ephemeral. Use Vercel Blob for persistent storage.
+    // On Vercel, filesystem is ephemeral/read-only. Persist to Blob.
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       const { put } = await import('@vercel/blob');
       await put(`responses/${filename}`, content, {
@@ -23,6 +23,14 @@ module.exports = async function handler(req, res) {
         contentType: 'text/plain; charset=utf-8',
       });
       return res.status(200).json({ ok: true, storage: 'blob' });
+    }
+
+    // If deployed on Vercel without Blob configured, fail explicitly.
+    if (process.env.VERCEL) {
+      return res.status(500).json({
+        ok: false,
+        error: 'Хранилище не настроено: подключите Vercel Blob и добавьте BLOB_READ_WRITE_TOKEN, затем сделайте Redeploy.',
+      });
     }
 
     // Local/non-Vercel fallback: persist to disk.
@@ -34,6 +42,12 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true, storage: 'file' });
   } catch (error) {
     console.error('Failed to save response:', error);
-    return res.status(500).json({ ok: false, error: 'Не удалось сохранить анкету. Попробуйте ещё раз.' });
+    const isVercelFsError = process.env.VERCEL && (error.code === 'EROFS' || error.code === 'EACCES' || error.code === 'ENOENT');
+    return res.status(500).json({
+      ok: false,
+      error: isVercelFsError
+        ? 'На Vercel нельзя сохранять в файл. Подключите Vercel Blob и BLOB_READ_WRITE_TOKEN, затем Redeploy.'
+        : 'Не удалось сохранить анкету. Попробуйте ещё раз.',
+    });
   }
 };
