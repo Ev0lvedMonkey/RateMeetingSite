@@ -1,7 +1,3 @@
 name = "rate-meeting-site"
 compatibility_date = "2026-11-28"
-pages_build_output_dir = "dist"
-
-[[r2_buckets]]
-binding = "RESPONSES_BUCKET"
-bucket_name = "rate-meeting-site-responses"
+pages_build_output_dir = "."
