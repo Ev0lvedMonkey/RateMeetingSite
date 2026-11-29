@@ -102,7 +102,33 @@ responses/response_20261128_125100_a81f.txt
 ### 3. Внешний доступ через локальную машину
 Используйте HTTPS-туннель (Cloudflare Tunnel/ngrok) к `http://localhost:3000`. Ссылка работает, пока машина включена и сервер запущен.
 
-### 4. Деплой на Vercel (постоянный хостинг)
+### 4. Деплой на Cloudflare Pages (рекомендуется для постоянного хостинга)
+
+Проект подготовлен для **Cloudflare Pages**: статика + Pages Functions в `functions/api/`.
+
+**Важно:** файловая система на серверлессе непостоянная. Для сохранения TXT-ответов используется **Cloudflare R2** (binding `RESPONSES_BUCKET`).
+
+#### Шаги
+1. Залейте изменения в GitHub (репозиторий уже должен содержать папку `functions/` и `wrangler.toml`).
+2. В Cloudflare Dashboard: **Workers & Pages** → **Create** → **Pages** → подключите GitHub-репозиторий `Ev0lvedMonkey/RateMeetingSite`.
+3. Настройки сборки:
+   - **Framework preset**: None
+   - **Build command**: *(пусто)*
+   - **Build output directory**: `.`
+4. Создайте R2 bucket: **Storage & Databases** → **R2** → **Create bucket**. Имя: `rate-meeting-site-responses` (или другое, но тогда обновите `wrangler.toml`).
+5. В проекте Pages: **Settings** → **Bindings** → **Add** → **R2 bucket**.
+   - **Variable name**: `RESPONSES_BUCKET`
+   - **R2 bucket**: ваш bucket
+   - Добавьте binding для Production и Preview.
+6. Сделайте **Retry deployment / Redeploy**.
+7. Проверьте: `https://<ваш-домен>/api/health` должен вернуть `{"ok":true}`. Отправка формы должна вернуть `{"ok":true,"storage":"r2"}`. Файлы появятся в R2 bucket в папке `responses/`.
+
+#### Локальная проверка Cloudflare Pages
+```bash
+npx wrangler pages dev . --r2=RESPONSES_BUCKET
+```
+
+### 5. Деплой на Vercel (альтернатива)
 
 Проект подготовлен для Vercel: статические файлы отдаются как static, а отправка формы обрабатывается serverless-функцией `api/responses.js`.
 
