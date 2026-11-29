@@ -15,22 +15,27 @@ module.exports = async function handler(req, res) {
     const { filename, content } = createResponseRecord(validation.data);
 
     // On Vercel, filesystem is ephemeral/read-only. Persist to Blob.
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      const { put } = await import('@vercel/blob');
-      await put(`responses/${filename}`, content, {
-        access: 'private',
-        addRandomSuffix: false,
-        contentType: 'text/plain; charset=utf-8',
-      });
-      return res.status(200).json({ ok: true, storage: 'blob' });
-    }
-
-    // If deployed on Vercel without Blob configured, fail explicitly.
-    if (process.env.VERCEL) {
-      return res.status(500).json({
-        ok: false,
-        error: 'Хранилище не настроено: подключите Vercel Blob и добавьте BLOB_READ_WRITE_TOKEN, затем сделайте Redeploy.',
-      });
+    const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+    if (hasBlobToken || process.env.VERCEL) {
+      try {
+        const { put } = await import('@vercel/blob');
+        await put(`responses/${filename}`, content, {
+          access: 'private',
+          addRandomSuffix: false,
+          contentType: 'text/plain; charset=utf-8',
+        });
+        return res.status(200).json({ ok: true, storage: 'blob' });
+      } catch (blobError) {
+        console.error('Blob save failed:', blobError);
+        if (process.env.VERCEL) {
+          const detail = blobError && blobError.message ? ` (${blobError.message})` : '';
+          return res.status(500).json({
+            ok: false,
+            error: `Не удалось сохранить в Vercel Blob${detail}. Проверьте, что Blob store подключён к проекту и выполнен Redeploy.`,
+          });
+        }
+        // Local fallback below if Blob failed outside Vercel.
+      }
     }
 
     // Local/non-Vercel fallback: persist to disk.
