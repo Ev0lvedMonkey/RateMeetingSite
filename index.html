@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RateMeetingSite — интерактивная анкета оценки встречи">
+  <title>RateMeetingSite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/style.css">
+</head>
+<body>
+  <div class="emoji-bg" aria-hidden="true" id="emoji-bg"></div>
+
+  <main class="page">
+    <section class="survey-card" id="survey-card" aria-labelledby="survey-title">
+      <header class="survey-header">
+        <p class="survey-eyebrow">RateMeetingSite</p>
+        <h1 class="survey-title" id="survey-title">Небольшая анкета после встречи</h1>
+        <p class="survey-subtitle">Ответь на несколько вопросов — это займёт минуту.</p>
+      </header>
+
+      <form id="survey-form" novalidate>
+        <div class="question-group" data-question="q1">
+          <fieldset class="question-fieldset">
+            <legend class="question-title">1. Как тебе прогулочный маршрут?</legend>
+            <p class="question-hint">Выбери оценку от 1 до 10</p>
+            <div class="rating-scale" role="radiogroup" aria-label="Оценка: Как тебе прогулочный маршрут?">
+              <label class="rating-option"><input type="radio" name="q1_rating" value="1"><span>1</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="2"><span>2</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="3"><span>3</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="4"><span>4</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="5"><span>5</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="6"><span>6</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="7"><span>7</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="8"><span>8</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="9"><span>9</span></label>
+              <label class="rating-option"><input type="radio" name="q1_rating" value="10"><span>10</span></label>
+            </div>
+          </fieldset>
+          <label class="comment-label" for="q1_comment">Комментарий <span class="optional">(необязательно)</span></label>
+          <textarea class="comment-input" id="q1_comment" name="q1_comment" rows="3" maxlength="1000" placeholder="Что можно изменить или улучшить?"></textarea>
+        </div>
+
+        <div class="question-group" data-question="q2">
+          <fieldset class="question-fieldset">
+            <legend class="question-title">2. Как атмосфера встречи?</legend>
+            <p class="question-hint">Выбери оценку от 1 до 10</p>
+            <div class="rating-scale" role="radiogroup" aria-label="Оценка: Как атмосфера встречи?">
+              <label class="rating-option"><input type="radio" name="q2_rating" value="1"><span>1</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="2"><span>2</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="3"><span>3</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="4"><span>4</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="5"><span>5</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="6"><span>6</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="7"><span>7</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="8"><span>8</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="9"><span>9</span></label>
+              <label class="rating-option"><input type="radio" name="q2_rating" value="10"><span>10</span></label>
+            </div>
+          </fieldset>
+          <label class="comment-label" for="q2_comment">Комментарий <span class="optional">(необязательно)</span></label>
+          <textarea class="comment-input" id="q2_comment" name="q2_comment" rows="3" maxlength="1000" placeholder="Что можно изменить или улучшить?"></textarea>
+        </div>
+
+        <div class="question-group" data-question="q3">
+          <fieldset class="question-fieldset">
+            <legend class="question-title">3. Как спутник?</legend>
+            <p class="question-hint">Выбери оценку от 1 до 10</p>
+            <div class="rating-scale" role="radiogroup" aria-label="Оценка: Как спутник?">
+              <label class="rating-option"><input type="radio" name="q3_rating" value="1"><span>1</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="2"><span>2</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="3"><span>3</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="4"><span>4</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="5"><span>5</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="6"><span>6</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="7"><span>7</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="8"><span>8</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="9"><span>9</span></label>
+              <label class="rating-option"><input type="radio" name="q3_rating" value="10"><span>10</span></label>
+            </div>
+          </fieldset>
+          <label class="comment-label" for="q3_comment">Комментарий <span class="optional">(необязательно)</span></label>
+          <textarea class="comment-input" id="q3_comment" name="q3_comment" rows="3" maxlength="1000" placeholder="Что можно изменить или улучшить?"></textarea>
+        </div>
+
+        <div class="question-group" data-question="q4">
+          <div class="question-fieldset">
+            <p class="question-title question-title-static">4. Пожелания на следующий раз?</p>
+          </div>
+          <label class="comment-label" for="q4_comment">Комментарий <span class="optional">(необязательно)</span></label>
+          <textarea class="comment-input" id="q4_comment" name="q4_comment" rows="4" maxlength="1000" placeholder="Можешь написать любые пожелания или идеи ❤️"></textarea>
+        </div>
+
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+
+        <div class="form-actions">
+          <button type="submit" class="submit-btn" id="submit-btn">
+            <span class="submit-btn-text">Завершить</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="final-screen hidden" id="final-screen" aria-live="polite" aria-hidden="true">
+      <div class="final-card">
+        <p class="final-message">Дизайнер из меня спорный. Зато надеюсь тебе понравилось.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/scripts/main.js" defer></script>
+</body>
+</html>

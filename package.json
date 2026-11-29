@@ -1,0 +1,15 @@
+{
+  "name": "rate-meeting-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RateMeetingSite - interactive meeting feedback form",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0"
+  }
+}
